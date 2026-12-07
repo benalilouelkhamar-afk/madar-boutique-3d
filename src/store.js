@@ -338,7 +338,7 @@ function closeFocus() {
 function renderFocusObj() {
   if (fObj) fScene.remove(fObj);
   const raw = buildProduct(fState.p, fState.color, shoe, { withHanger: fState.p.type !== 'shoe' });
-  fObj = fit(raw, (fState.p.type === 'shoe' ? 1.3 : 0.92) * (isPortrait() ? 0.95 : 1));
+  fObj = fit(raw, (fState.p.type === 'shoe' ? 1.3 : 0.92) * (isPortrait() ? Math.min(1, camera.aspect * 1.55) : 1));
   if (fState.p.type === 'shoe') fObj.rotation.set(0.15, -0.6, 0);
   fScene.add(fObj);
   controls.reset(); fCam.position.set(0, 0.15, 3.2);
