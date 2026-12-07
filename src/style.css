@@ -89,8 +89,8 @@ h1, h2, h3, .logo { font-family: var(--display); letter-spacing: -0.02em; line-h
 .go em { font-style: normal; transition: transform .25s; }
 .go:hover { background: #fff; }
 .go:hover em { transform: translateX(3px); }
-.f-stage { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1400px; pointer-events: none; }
-.f-photo { transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .4s; opacity: 0; margin-bottom: 10vh; }
+.f-stage { position: absolute; inset: 84px 0 236px; display: grid; place-items: center; perspective: 1400px; pointer-events: none; }
+.f-photo { transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .4s; opacity: 0; }
 .focus.open .f-photo { opacity: 1; }
 .f-img { width: 100%; height: 100%; border-radius: 22px; background-repeat: no-repeat; will-change: transform; transition: opacity .18s, filter .18s; box-shadow: 0 40px 80px -30px rgba(40, 24, 10, .55), 0 0 0 1px rgba(255,255,255,.4) inset; }
 .f-img.swap { opacity: 0; filter: blur(8px); }
@@ -258,7 +258,7 @@ h1, h2, h3, .logo { font-family: var(--display); letter-spacing: -0.02em; line-h
   .f-info p { font-size: 14px; }
   .price { font-size: 20px; }
   .f-help, .viewer .v-tag { display: none; }
-  .f-photo { margin: 0 0 4vh; }
+  .f-stage { inset: 205px 0 250px; }
   .f-shadow { display: none; }
   .f-close { top: 78px; }
   .f-buy { left: 12px; right: 12px; transform: translateY(20px); bottom: calc(16px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 14px; border-radius: 20px; }

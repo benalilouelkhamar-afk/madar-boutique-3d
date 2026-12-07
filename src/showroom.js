@@ -127,8 +127,9 @@ function openFocus(id, color = 0, fromEl) {
 }
 function setPhoto() {
   const { ratio } = cropInfo(st.p, st.color);
-  const maxW = innerWidth < innerHeight ? innerWidth * 0.86 : Math.min(innerWidth * 0.42, 640);
-  const maxH = innerWidth < innerHeight ? innerHeight * 0.44 : innerHeight * 0.6;
+  const box = focusEl.querySelector('.f-stage').getBoundingClientRect();
+  const maxW = Math.min(box.width * (innerWidth < innerHeight ? 0.9 : 0.42), 680);
+  const maxH = box.height * 0.96;
   let w = maxW, h = w / ratio; if (h > maxH) { h = maxH; w = h * ratio; }
   fWrap.style.width = w + 'px'; fWrap.style.height = h + 'px';
   // aperçu basse déf. immédiat puis haute déf.
