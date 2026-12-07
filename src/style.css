@@ -22,7 +22,7 @@ h1, h2, h3, .logo { font-family: var(--display); letter-spacing: -0.02em; line-h
 
 /* ---------- Header ---------- */
 .site-header { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px clamp(16px, 4vw, 40px); background: rgba(246, 241, 234, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
-.site-header.overlay { position: fixed; inset: 0 0 auto; background: linear-gradient(rgba(246, 241, 234, .55), rgba(246, 241, 234, 0)); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.site-header.overlay { position: fixed; inset: 0 0 auto; z-index: 60; background: linear-gradient(rgba(246, 241, 234, .55), rgba(246, 241, 234, 0)); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .logo { font-size: 24px; font-weight: 800; }
 .logo span { color: var(--accent); font-weight: 400; }
 .logo.big { font-size: clamp(54px, 10vw, 96px); }
@@ -102,7 +102,7 @@ h1, h2, h3, .logo { font-family: var(--display); letter-spacing: -0.02em; line-h
 .focus canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; touch-action: none; cursor: grab; }
 .focus.open { pointer-events: auto; }
 .focus.open .f-bg, .focus.open canvas { opacity: 1; }
-.f-close { position: absolute; top: 84px; right: clamp(14px, 3vw, 36px); width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .85); display: grid; place-items: center; opacity: 0; transition: .4s; }
+.f-close { position: absolute; z-index: 2; top: 84px; right: clamp(14px, 3vw, 36px); width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .85); display: grid; place-items: center; opacity: 0; transition: .4s; }
 .f-info { position: absolute; left: clamp(16px, 4vw, 48px); bottom: clamp(24px, 6vh, 56px); max-width: 360px; display: grid; gap: 8px; opacity: 0; transform: translateY(20px); transition: .5s .1s; }
 .f-info h2 { font-size: clamp(38px, 5vw, 64px); font-weight: 800; }
 .f-info p { color: var(--ink-2); }
