@@ -41,5 +41,5 @@ root.querySelector('.add').onclick = () => {
 };
 render();
 document.querySelector('.related').innerHTML = PRODUCTS.filter((x) => x.id !== p.id && x.cat === p.cat).concat(PRODUCTS.filter((x) => x.cat !== p.cat)).slice(0, 4).map((x) => `
-  <a class="card" href="produit.html?id=${x.id}"><div class="ph"><span>${cropBox(x, 0, 1600)}</span></div>
+  <a class="card" href="produit.html?id=${x.id}"><div class="ph"><span class="solo">${cropBox(x, 0, 1600)}</span></div>
   <div class="card-row"><h3>${x.name}</h3><span>${fmt(x.price)}</span></div></a>`).join('');
