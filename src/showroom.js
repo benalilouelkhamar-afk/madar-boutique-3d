@@ -53,6 +53,7 @@ function layout() {
     plate.style.left = (W - w * k) / 2 + 'px'; plate.style.top = (H - h * k) / 2 + 'px';
     // sur mobile, centrer sur la zone utile de la scène
     const s = SCENES.find((x) => x.id === el.dataset.id);
+    if (s.focusY != null) plate.style.top = Math.min(0, Math.max(H - h * k, H / 2 - (s.focusY / 100) * h * k)) + 'px';
     if (W / H < 1 && s.focusX != null) plate.style.left = Math.min(0, Math.max(W - w * k, W / 2 - (s.focusX / 100) * w * k)) + 'px';
   });
 }
