@@ -277,11 +277,12 @@ canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse') parallax.copy(pointer);
   hoverTip.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 12}px)`;
 });
-canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+let downHit = null;
+canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); downHit = pick(); });
 canvas.addEventListener('pointerup', (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;
   pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  const hit = pick();
+  const hit = pick() || downHit;
   if (hit) openFocus(hit.userData.productId, hit.userData.colorIndex);
 });
 // glisser pour regarder autour (mobile & desktop)
@@ -326,7 +327,7 @@ function openFocus(id, colorIndex = 0) {
   const p = byId(id); if (!p) return;
   fState = { p, color: colorIndex, size: null };
   renderFocusObj(); renderPanel();
-  focusEl.classList.add('open'); document.body.classList.add('focusing');
+  focusEl.classList.add('open'); document.body.classList.add('focusing'); hoverTip.classList.remove('show'); hovered = null;
   focusT = 0;
   history.replaceState(null, '', '#p=' + id);
 }
@@ -337,7 +338,7 @@ function closeFocus() {
 function renderFocusObj() {
   if (fObj) fScene.remove(fObj);
   const raw = buildProduct(fState.p, fState.color, shoe, { withHanger: fState.p.type !== 'shoe' });
-  fObj = fit(raw, (fState.p.type === 'shoe' ? 1.35 : 1.05) * (isPortrait() ? 0.9 : 1));
+  fObj = fit(raw, (fState.p.type === 'shoe' ? 1.3 : 0.92) * (isPortrait() ? 0.95 : 1));
   if (fState.p.type === 'shoe') fObj.rotation.set(0.15, -0.6, 0);
   fScene.add(fObj);
   controls.reset(); fCam.position.set(0, 0.15, 3.2);
