@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contact — MADAR°</title>
+<meta name="description" content="Contactez MADAR sur WhatsApp, Instagram ou passez au showroom à Casablanca.">
+<meta property="og:title" content="Contact — MADAR°">
+<meta property="og:description" content="Contactez MADAR sur WhatsApp, Instagram ou passez au showroom à Casablanca.">
+<meta property="og:image" content="/og.jpg">
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<main class="wrap">
+  <section class="page-hero"><span class="eyebrow">Contact</span><h1>On est là pour vous.</h1><p>Une question sur une taille, une commande ou un échange ? Le plus rapide, c’est WhatsApp.</p></section>
+  <div class="contact-cards" id="cc"></div>
+</main>
+<script type="module">
+import '/src/page.js';
+import { SHOP } from '/src/data.js';
+document.getElementById('cc').innerHTML = `
+  <a href="https://wa.me/${SHOP.whatsapp}" target="_blank" rel="noopener"><span class="eyebrow">WhatsApp</span><h3>Écrivez-nous</h3><p>Réponse rapide, 7j/7. Commandes, tailles, suivi.</p></a>
+  <a href="https://instagram.com/${SHOP.instagram}" target="_blank" rel="noopener"><span class="eyebrow">Instagram</span><h3>@${SHOP.instagram}</h3><p>Nouveautés, coulisses et drops en avant-première.</p></a>
+  <div><span class="eyebrow">Showroom</span><h3>${SHOP.address}</h3><p>${SHOP.hours}</p></div>`;
+</script>
+</body></html>

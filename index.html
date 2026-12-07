@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MADAR° — Concept store 3D · Casablanca</title>
+<meta name="description" content="Entrez dans notre boutique en 3D : sneakers, hoodies, mailles et accessoires. Livraison partout au Maroc, paiement à la livraison.">
+<meta property="og:title" content="MADAR° — Boutique 3D">
+<meta property="og:description" content="Faites le tour de la boutique en 3D et commandez en un clic. Paiement à la livraison.">
+<meta property="og:image" content="/og.jpg">
+<link rel="icon" href="/favicon.svg">
+</head>
+<body class="store-page">
+  <canvas id="store"></canvas>
+  <div class="loader">
+    <div class="loader-inner">
+      <div class="logo big">MADAR<span>°</span></div>
+      <p>Concept store · Casablanca</p>
+      <div class="bar"><i></i></div>
+      <button class="btn enter">Entrer dans la boutique</button>
+      <small>Glissez pour regarder autour · Cliquez sur un article</small>
+    </div>
+  </div>
+  <div class="store-ui">
+    <div class="store-hint"><span class="dot"></span>Cliquez sur un article pour le voir de près</div>
+    <div class="views"></div>
+    <a class="classic" href="collection.html">Vue classique ↗</a>
+  </div>
+  <div class="hover-tip"></div>
+  <section class="focus" aria-modal="true">
+    <div class="f-bg"></div>
+    <canvas></canvas>
+    <button class="f-close" aria-label="Fermer"></button>
+    <div class="f-info"></div>
+    <div class="f-buy"></div>
+    <div class="f-help">Faites glisser pour tourner</div>
+  </section>
+  <script type="module" src="/src/store.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Commande — MADAR°</title>
+<meta name="description" content="Finalisez votre commande MADAR. Paiement à la livraison partout au Maroc.">
+<meta property="og:title" content="Commande — MADAR°">
+<meta property="og:description" content="Finalisez votre commande MADAR. Paiement à la livraison partout au Maroc.">
+<meta property="og:image" content="/og.jpg">
+<link rel="icon" href="/favicon.svg">
+</head>
+<body>
+<main>
+  <section class="wrap page-hero" style="padding-bottom:10px"><h1>Commande</h1><p>Paiement à la livraison. On vous appelle pour confirmer avant l’expédition.</p></section>
+  <div class="wrap checkout">
+    <form class="form">
+      <div class="field"><label for="nom">Nom complet</label><input id="nom" name="nom" required autocomplete="name"></div>
+      <div class="two">
+        <div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" required pattern="[0-9 +]{9,15}" placeholder="06 00 00 00 00" autocomplete="tel"></div>
+        <div class="field"><label for="ville">Ville</label><select id="ville" name="ville" required><option value="">Choisir…</option><option>Casablanca</option><option>Rabat</option><option>Marrakech</option><option>Tanger</option><option>Fès</option><option>Agadir</option><option>Meknès</option><option>Oujda</option><option>Kénitra</option><option>Tétouan</option><option>El Jadida</option><option>Autre ville</option></select></div>
+      </div>
+      <div class="field"><label for="adresse">Adresse de livraison</label><input id="adresse" name="adresse" required autocomplete="street-address"></div>
+      <div class="field"><label for="note">Note (facultatif)</label><textarea id="note" name="note" rows="3" placeholder="Étage, repère, horaire…"></textarea></div>
+      <div class="pay"><span>💵</span><div><b>Paiement à la livraison</b><small>Vous payez en espèces à la réception du colis.</small></div></div>
+      <button class="btn" type="submit">Valider la commande</button>
+      <p class="hint">En validant, vous recevez un récapitulatif à envoyer sur WhatsApp.</p>
+    </form>
+    <aside class="summary"></aside>
+  </div>
+</main>
+<script type="module" src="/src/commande.js"></script>
+</body></html>
