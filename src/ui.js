@@ -1,6 +1,6 @@
 import { SHOP, byId, fmt } from './data.js';
 import { cart } from './cart.js';
-import { thumb } from './thumbs.js';
+import { cropBox } from './thumbs.js';
 
 const I = {
   bag: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
@@ -11,7 +11,7 @@ const I = {
 export { I as icons };
 
 const NAV = [
-  ['index.html', 'Boutique 3D'],
+  ['index.html', 'Showroom'],
   ['collection.html', 'Collection'],
   ['apropos.html', 'Le concept'],
   ['contact.html', 'Contact'],
@@ -60,7 +60,7 @@ export function mountChrome({ overlay = false } = {}) {
     }
     box.innerHTML = items.map((it, i) => {
       const p = byId(it.id); const c = p.colors[it.color] || p.colors[0];
-      return `<div class="line"><img src="${thumb(p.id, it.color)}" alt=""><div class="line-info">
+      return `<div class="line"><span class="line-ph">${cropBox(p, it.color, 800)}</span><div class="line-info">
         <strong>${p.name}</strong><span>${c.name} · ${it.size}</span>
         <div class="qty"><button data-i="${i}" data-d="-1">−</button><span>${it.qty}</span><button data-i="${i}" data-d="1">+</button></div></div>
         <b>${fmt(p.price * it.qty)}</b></div>`;
@@ -92,11 +92,11 @@ export function mountFooter() {
   f.className = 'site-footer';
   f.innerHTML = `<div class="f-grid">
     <div><a class="logo" href="index.html">${SHOP.name}<span>°</span></a><p>${SHOP.tagline}. Entrez dans la boutique, faites le tour, touchez du regard.</p></div>
-    <div><h4>Boutique</h4><a href="index.html">Boutique 3D</a><a href="collection.html">Toute la collection</a><a href="commande.html">Panier & commande</a></div>
+    <div><h4>Boutique</h4><a href="index.html">Le showroom</a><a href="collection.html">Toute la collection</a><a href="commande.html">Panier & commande</a></div>
     <div><h4>Infos</h4><a href="apropos.html">Le concept</a><a href="apropos.html#livraison">Livraison & échanges</a><a href="contact.html">Contact</a></div>
     <div><h4>Showroom</h4><p>${SHOP.address}<br>${SHOP.hours}</p><a href="https://wa.me/${SHOP.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/${SHOP.instagram}" target="_blank" rel="noopener">Instagram</a></div>
   </div>
-  <div class="f-bottom"><span>© ${new Date().getFullYear()} ${SHOP.name}. Tous droits réservés.</span><span>Modèle 3D chaussure : Shopify, CC BY 4.0 (Khronos glTF Sample Assets)</span></div>`;
+  <div class="f-bottom"><span>© ${new Date().getFullYear()} ${SHOP.name}. Tous droits réservés.</span><span>Photos du showroom : Unsplash</span></div>`;
   document.body.append(f);
 }
 
