@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { TessellateModifier } from 'three/examples/jsm/modifiers/TessellateModifier.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { photoObject } from './photo.js';
 
 /* ---------- Textures tissu (générées) ---------- */
 const texCache = {};
@@ -328,7 +329,8 @@ export function applyVariant(obj, variant, shoe) {
 export function buildProduct(product, colorIndex, shoe, opts) {
   const c = product.colors[colorIndex] || product.colors[0];
   let obj;
-  if (product.type === 'shoe') obj = shoeInstance(shoe, c.variant);
+  if (product.type === 'photo') obj = photoObject(product, colorIndex, opts || {});
+  else if (product.type === 'shoe') obj = shoeInstance(shoe, c.variant);
   else if (product.type === 'tote') obj = buildTote(c.hex);
   else obj = buildGarment(product.type, c.hex, opts);
   obj.userData.productId = product.id;

@@ -1,8 +1,8 @@
 import { byId, SHOP } from './data.js';
-const KEY = 'madar_cart_v1';
+const KEY = 'madar_cart_v3';
 const listeners = new Set();
 export const cart = {
-  items() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } },
+  items() { try { return (JSON.parse(localStorage.getItem(KEY)) || []).filter((i) => byId(i.id) && byId(i.id).colors[i.color]); } catch { return []; } },
   save(items) { localStorage.setItem(KEY, JSON.stringify(items)); listeners.forEach((f) => f(items)); },
   add(id, size, colorIndex, qty = 1) {
     const items = this.items();

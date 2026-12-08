@@ -13,13 +13,14 @@ export async function mountViewer(canvas, product, colorIndex = 0, { autoRotate 
   cam.position.set(0, 0.12, 3.1);
   const controls = new OrbitControls(cam, canvas);
   controls.enableDamping = true; controls.enablePan = false; controls.enableZoom = interactive; controls.enableRotate = interactive;
-  controls.minDistance = 1.8; controls.maxDistance = 4.5; controls.autoRotate = autoRotate; controls.autoRotateSpeed = 1.5;
+  controls.minDistance = 1.8; controls.maxDistance = 4.5; controls.autoRotate = autoRotate && product.type !== 'photo'; controls.autoRotateSpeed = 1.5;
+  if (product.type === 'photo') { controls.minAzimuthAngle = -0.6; controls.maxAzimuthAngle = 0.6; }
   const shoe = product.type === 'shoe' ? await loadShoe() : null;
   let obj;
   const set = (ci) => {
     if (obj) scene.remove(obj);
-    const raw = buildProduct(product, ci, shoe, { withHanger: product.type !== 'shoe' });
-    obj = fit(raw, product.type === 'shoe' ? 1.4 : 1.15);
+    const raw = buildProduct(product, ci, shoe, { withHanger: product.type !== 'shoe', basic: true });
+    obj = fit(raw, product.type === 'shoe' ? 1.4 : 1.2);
     if (product.type === 'shoe') obj.rotation.set(0.12, -0.55, 0);
     if (product.type === 'tote') obj.rotation.y = -0.35;
     scene.add(obj);
@@ -34,6 +35,7 @@ export async function mountViewer(canvas, product, colorIndex = 0, { autoRotate 
   renderer.setAnimationLoop(() => {
     t += 0.016;
     if (obj && autoRotate) obj.position.y = Math.sin(t * 1.3) * 0.02;
+    if (obj && product.type === 'photo') obj.rotation.y = Math.sin(t * 0.7) * 0.16;
     controls.update();
     renderer.render(scene, cam);
   });

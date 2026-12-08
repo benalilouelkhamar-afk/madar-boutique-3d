@@ -96,7 +96,7 @@ export function mountFooter() {
     <div><h4>Infos</h4><a href="apropos.html">Le concept</a><a href="apropos.html#livraison">Livraison & échanges</a><a href="contact.html">Contact</a></div>
     <div><h4>Showroom</h4><p>${SHOP.address}<br>${SHOP.hours}</p><a href="https://wa.me/${SHOP.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/${SHOP.instagram}" target="_blank" rel="noopener">Instagram</a></div>
   </div>
-  <div class="f-bottom"><span>© ${new Date().getFullYear()} ${SHOP.name}. Tous droits réservés.</span><span>Modèle 3D chaussure : Shopify, CC BY 4.0 (Khronos glTF Sample Assets)</span></div>`;
+  <div class="f-bottom"><span>© ${new Date().getFullYear()} ${SHOP.name}. Tous droits réservés.</span><span>Photos produits : Unsplash · Textures, HDRI &amp; décor 3D : Poly Haven (CC0) · Chaussure 3D : Shopify, CC BY 4.0</span></div>`;
   document.body.append(f);
 }
 

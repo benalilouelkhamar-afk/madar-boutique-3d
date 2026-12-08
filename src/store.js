@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { PRODUCTS, byId, fmt, SHOP } from './data.js';
 import { buildProduct } from './garments.js';
@@ -19,48 +22,44 @@ envFor(renderer, scene, 0.45);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 50);
 const isPortrait = () => innerHeight > innerWidth;
 
-/* ---------------- Textures murs / sol ---------------- */
-function tex(draw, size = 512, rep = [1, 1]) {
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  draw(c.getContext('2d'), size);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return t;
+/* ---------------- Textures réelles (Poly Haven, CC0) ---------------- */
+const loaderEl = document.querySelector('.loader');
+const manager = new THREE.LoadingManager();
+manager.onProgress = (_, l, t) => { loaderEl.querySelector('.bar i').style.width = Math.round((l / t) * 100) + '%'; };
+const texLoader = new THREE.TextureLoader(manager);
+const texSet = {};
+function pbr(name, rep, extra = {}) {
+  if (!texSet[name]) texSet[name] = ['diff', 'nor', 'rough'].map((m) => {
+    const t = texLoader.load(`tex/${name}_${m}.webp`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    if (m === 'diff') t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  });
+  const [map, normalMap, roughnessMap] = texSet[name].map((t) => { const c = t.clone(); c.repeat.set(...rep); return c; });
+  return new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap, roughness: 1, ...extra });
 }
-const plaster = tex((g, s) => {
-  g.fillStyle = '#e8dccb'; g.fillRect(0, 0, s, s);
-  for (let i = 0; i < 260; i++) {
-    const x = Math.random() * s, y = Math.random() * s, r = 20 + Math.random() * 90;
-    const grd = g.createRadialGradient(x, y, 0, x, y, r);
-    const l = Math.random() > 0.5 ? '255,248,236' : '196,178,152';
-    grd.addColorStop(0, `rgba(${l},0.06)`); grd.addColorStop(1, `rgba(${l},0)`);
-    g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  const img = g.getImageData(0, 0, s, s);
-  for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 10; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; }
-  g.putImageData(img, 0, 0);
-}, 512, [2.2, 1]);
-const floorTex = tex((g, s) => {
-  g.fillStyle = '#cfc4b5'; g.fillRect(0, 0, s, s);
-  for (let i = 0; i < 400; i++) {
-    const x = Math.random() * s, y = Math.random() * s, r = 10 + Math.random() * 60;
-    const grd = g.createRadialGradient(x, y, 0, x, y, r);
-    grd.addColorStop(0, `rgba(${Math.random() > 0.5 ? '240,232,220' : '170,158,142'},0.07)`); grd.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  g.strokeStyle = 'rgba(120,108,94,0.25)'; g.lineWidth = 1.5;
-  for (let i = 0; i <= s; i += s / 2) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, s); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(s, i); g.stroke(); }
-}, 512, [6, 5]);
-const glowTex = tex((g, s) => {
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), s = 256;
   const grd = g.createRadialGradient(s / 2, s * 0.35, 10, s / 2, s * 0.5, s * 0.75);
   grd.addColorStop(0, '#fff6e4'); grd.addColorStop(0.45, '#f1d9b4'); grd.addColorStop(1, '#c9a882');
   g.fillStyle = grd; g.fillRect(0, 0, s, s);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const gltf = new GLTFLoader(manager); gltf.setMeshoptDecoder(MeshoptDecoder);
+// environnement HDRI réel (studio photo) pour les reflets et la lumière d'ambiance
+new HDRLoader(manager).load('hdri/studio_small_09.hdr', (hdr) => {
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromEquirectangular(hdr).texture; scene.environmentIntensity = 0.55;
+  const pf = new THREE.PMREMGenerator(fRenderer);
+  fScene.environment = pf.fromEquirectangular(hdr).texture; fScene.environmentIntensity = 0.9;
+  hdr.dispose();
 });
 
 /* ---------------- Pièce ---------------- */
 const W = 7, D = 8, H = 3.3, BACK = -3;
-const wallMat = new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.95 });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.42, metalness: 0.05 }));
+const wallMat = pbr('painted_plaster_wall', [D / 2.2, H / 2.2], { color: '#f3e9dc' });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), pbr('herringbone_parquet', [W / 2.4, D / 2.4], { roughness: 0.85, envMapIntensity: 1.2 }));
 floor.rotation.x = -Math.PI / 2; floor.position.z = BACK + D / 2; floor.receiveShadow = true; scene.add(floor);
 const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: '#efe7dc', roughness: 1 }));
 ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, BACK + D / 2); scene.add(ceil);
@@ -78,12 +77,11 @@ backShape.holes.push(hole);
 const backGeo = new THREE.ExtrudeGeometry(backShape, { depth: 0.45, bevelEnabled: false, curveSegments: 48 });
 backGeo.translate(0, 0, -0.45);
 // UV monde pour le plâtre
-const backTex = plaster.clone(); backTex.repeat.set(0.33, 0.45); backTex.needsUpdate = true;
-const backWall = new THREE.Mesh(backGeo, new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.95 }));
+const backWall = new THREE.Mesh(backGeo, pbr('painted_plaster_wall', [1 / 2.2, 1 / 2.2], { color: '#f3e9dc' }));
 backWall.position.z = BACK; backWall.receiveShadow = true; scene.add(backWall);
 const niche = new THREE.Mesh(new THREE.PlaneGeometry(ARCH.w + 0.2, ARCH.h + 0.2), new THREE.MeshBasicMaterial({ map: glowTex, toneMapped: false }));
 niche.position.set(ARCH.x, (ARCH.h + 0.2) / 2, BACK - 0.44); scene.add(niche);
-const nicheFloor = new THREE.Mesh(new THREE.PlaneGeometry(ARCH.w, 0.45), floor.material);
+const nicheFloor = new THREE.Mesh(new THREE.PlaneGeometry(ARCH.w, 0.45), pbr('herringbone_parquet', [ARCH.w / 2.4, 0.45 / 2.4], { roughness: 0.85 }));
 nicheFloor.rotation.x = -Math.PI / 2; nicheFloor.position.set(ARCH.x, 0.001, BACK - 0.22); scene.add(nicheFloor);
 
 const left = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallMat);
@@ -154,37 +152,28 @@ const cube = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.62, 0.7, 4, 0.03), pli
 cube.position.set(2.3, 0.31, -1.75); cube.castShadow = true; cube.receiveShadow = true; scene.add(cube);
 const cube2 = new THREE.Mesh(new RoundedBoxGeometry(0.55, 0.36, 0.55, 4, 0.03), plinthMat);
 cube2.position.set(1.65, 0.18, -1.35); cube2.castShadow = true; cube2.receiveShadow = true; scene.add(cube2);
-const bench = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.07, 0.38, 3, 0.02), wood);
-bench.position.set(2.45, 0.42, 0.1); bench.castShadow = true; scene.add(bench);
-[-0.42, 0.42].forEach((dx) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 0.36), wood); l.position.set(2.45 + dx, 0.2, 0.1); l.castShadow = true; scene.add(l); });
 
-// sac kraft déco
-const kraft = new THREE.MeshStandardMaterial({ color: '#b38a5e', roughness: 0.9 });
-const pbag = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.16), kraft); pbag.position.set(1.05, 0.21, -1.95); pbag.rotation.y = 0.35; pbag.castShadow = true; scene.add(pbag);
-const handle = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.006, 8, 24, Math.PI), new THREE.MeshStandardMaterial({ color: '#1e1e1e' }));
-handle.position.set(1.05, 0.42, -1.95); handle.rotation.y = 0.35; scene.add(handle);
-
-// vase + branches d'olivier
-const vase = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.16, 0.02], [0.21, 0.2], [0.19, 0.42], [0.1, 0.56], [0.08, 0.62], [0.09, 0.64]].map(([x, y]) => new THREE.Vector2(x, y)), 48), new THREE.MeshStandardMaterial({ color: '#c8b49c', roughness: 0.7 }));
-vase.position.set(3.0, 0, -2.6); vase.castShadow = true; scene.add(vase);
-const stemMat = new THREE.MeshStandardMaterial({ color: '#6e5c49', roughness: 0.9 });
-const leafMat = new THREE.MeshStandardMaterial({ color: '#8b9672', roughness: 0.8, side: THREE.DoubleSide });
-const leafGeo = new THREE.SphereGeometry(0.03, 8, 6); leafGeo.scale(0.35, 1, 0.12);
-const leaves = new THREE.InstancedMesh(leafGeo, leafMat, 420); let li = 0;
-const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler();
-for (let b = 0; b < 7; b++) {
-  const a = (b / 7) * Math.PI * 2 + Math.random() * 0.5, lean = 0.25 + Math.random() * 0.35, len = 1.1 + Math.random() * 0.8;
-  const pts = [new THREE.Vector3(0, 0.55, 0), new THREE.Vector3(Math.cos(a) * lean * 0.4, 0.55 + len * 0.5, Math.sin(a) * lean * 0.3), new THREE.Vector3(Math.cos(a) * lean, 0.55 + len, Math.sin(a) * lean * 0.6)];
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.006, 5), stemMat); stem.position.set(3.0, 0, -2.6); scene.add(stem);
-  for (let k = 0; k < 60 && li < 420; k++) {
-    const p = curve.getPoint(0.25 + (k / 60) * 0.75);
-    e3.set((Math.random() - 0.5) * 2, Math.random() * 6, (Math.random() - 0.5) * 2.4);
-    m4.compose(new THREE.Vector3(3.0 + p.x + (Math.random() - 0.5) * 0.05, p.y, -2.6 + p.z + (Math.random() - 0.5) * 0.05), q.setFromEuler(e3), new THREE.Vector3(1, 1, 1));
-    leaves.setMatrixAt(li++, m4);
-  }
+// décor réel : modèles 3D scannés (Poly Haven, CC0)
+async function deco(name, pos, height, rotY = 0, keep = null) {
+  const g = await gltf.loadAsync(`models/deco/${name}.glb`);
+  const o = g.scene;
+  if (keep) { const drop = []; o.traverse((m) => { if (m.isMesh && !keep.test(m.name)) drop.push(m); }); drop.forEach((m) => m.removeFromParent()); }
+  o.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3());
+  const k = height / sz.y; o.scale.setScalar(k);
+  o.position.set(pos[0] - ((b.min.x + b.max.x) / 2) * k, pos[1] - b.min.y * k, pos[2] - ((b.min.z + b.max.z) / 2) * k);
+  const w = new THREE.Group(); w.add(o); w.rotation.y = rotY;
+  o.position.sub(new THREE.Vector3(...pos)); w.position.set(...pos);
+  o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  scene.add(w); return w;
 }
-leaves.castShadow = true; scene.add(leaves);
+const decoReady = Promise.all([
+  deco('pachira_aquatica_01', [-2.25, 0, -2.72], 2.0, 0.4, /_b$/),
+  deco('potted_plant_02', [-2.85, 0, 0.95], 1.0, 1.2),
+  deco('modern_arm_chair_01', [2.55, 0, 0.45], 0.82, -0.9),
+  deco('Ottoman_01', [0.35, 0, 0.55], 0.42, 0.3),
+  deco('ceramic_vase_03', [2.72, 0.62, -1.95], 0.34, 0),
+]);
 
 /* ---------------- Produits dans la scène ---------------- */
 const clickable = [];
@@ -196,27 +185,36 @@ function place(obj, pos, rotY = 0, scale = 1) {
   return obj;
 }
 const rackLineup = [
-  ['hoodie-atlas', 0], ['pull-creme', 0], ['hoodie-atlas', 1], ['tee-lourd', 0],
-  ['surchemise', 0], ['veste-zip', 0], ['hoodie-atlas', 2], ['pull-creme', 1],
+  ['hoodie-essentiel', 0], ['tees-pack', 0], ['hoodie-essentiel', 1], ['hoodie-essentiel', 2],
+  ['tees-pack', 0], ['hoodie-essentiel', 3], ['hoodie-essentiel', 4],
 ];
 rackLineup.forEach(([id, c], i) => {
   const step = (RACK.x1 - RACK.x0) / (rackLineup.length - 1);
-  const x = RACK.x0 + i * step;
   const o = buildProduct(byId(id), c);
-  place(o, new THREE.Vector3(x, RACK.y - 0.06, RACK.z + (i % 2 ? 0.05 : -0.03)), (i % 2 ? -0.12 : 0.1), 0.95);
+  place(o, new THREE.Vector3(RACK.x0 + i * step, RACK.y + 0.075, RACK.z + (i % 2 ? 0.07 : 0)), (i % 2 ? -0.06 : 0.06));
   o.userData.sway = Math.random() * Math.PI * 2;
 });
-// tote + tee plié sur cubes
-place(buildProduct(byId('tote'), 0), new THREE.Vector3(2.45, 0.62, -1.8), -0.35, 0.95);
-place(buildProduct(byId('tote'), 1), new THREE.Vector3(1.65, 0.36, -1.35), 0.5, 0.75);
-// pile de t-shirts pliés
-const teeStack = new THREE.Group();
-['#f2efe8', '#1c1c1e', '#5d6343', '#f2efe8'].forEach((c, i) => {
-  const m = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.06, 0.28, 3, 0.025), new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.9, sheen: 1, sheenColor: new THREE.Color(c).lerp(new THREE.Color('#fff'), 0.3) }));
-  m.position.y = 0.03 + i * 0.062; m.rotation.y = (Math.random() - 0.5) * 0.12; teeStack.add(m);
+// étagères sacs (mur droit)
+const BSHELVES = [0.95, 1.45, 1.95];
+const BSHELF = { x: W / 2 - 0.24, z0: -2.55, z1: -0.75 };
+BSHELVES.forEach((y) => {
+  const s = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.035, BSHELF.z1 - BSHELF.z0, 2, 0.01), shelfMat);
+  s.position.set(BSHELF.x, y, (BSHELF.z0 + BSHELF.z1) / 2); s.castShadow = true; s.receiveShadow = true; scene.add(s);
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.006, BSHELF.z1 - BSHELF.z0 - 0.06), led);
+  strip.position.set(BSHELF.x - 0.2, y - 0.02, (BSHELF.z0 + BSHELF.z1) / 2); scene.add(strip);
 });
-teeStack.userData.productId = 'tee-lourd'; teeStack.userData.colorIndex = 0;
-place(teeStack, new THREE.Vector3(2.05, 0.62, -1.7), 0.15);
+const bagGlow = new THREE.PointLight('#ffe2b8', 2.2, 3, 2); bagGlow.position.set(W / 2 - 0.6, 1.5, -1.6); scene.add(bagGlow);
+const bagSlots = [
+  [['sac-bowling', 0], ['mini-sac', 0]],
+  [['cabas-suede', 1], ['sac-chaine', 0]],
+  [['cabas-suede', 2], ['cabas-noir', 0]],
+];
+bagSlots.forEach((row, r) => row.forEach(([id, c], k) => {
+  place(buildProduct(byId(id), c), new THREE.Vector3(BSHELF.x - 0.02, BSHELVES[r] + 0.018, -2.15 + k * 0.95), 0).userData.billboard = true;
+}));
+// sacs posés sur les cubes
+place(buildProduct(byId('cabas-suede'), 0), new THREE.Vector3(2.15, 0.62, -1.72), 0).userData.billboard = true;
+place(buildProduct(byId('duffel-cuir'), 0), new THREE.Vector3(1.65, 0.36, -1.3), 0).userData.billboard = true;
 
 let shoe;
 const shoeSlots = [];
@@ -224,11 +222,19 @@ async function addShoes() {
   shoe = await loadShoe(manager);
   const variants = byId('runner-01').colors;
   let k = 0;
+  const grid = [
+    [['sneaker-cloud', 0], ['runner-01', 0], ['sneaker-city', 0]],
+    [['runner-01', 1], ['sneaker-scratch', 0], ['sneaker-cloud', 1]],
+    [['sneaker-city', 0], ['sneaker-cloud', 0], ['runner-01', 2]],
+    [['sneaker-cloud', 1], ['runner-01', 0], ['sneaker-scratch', 0]],
+  ];
   SHELVES.forEach((y, row) => {
     [-2.1, -1.35, -0.6].forEach((z, col) => {
-      const ci = (row + col) % 3;
-      const o = buildProduct(byId('runner-01'), ci, shoe);
-      place(o, new THREE.Vector3(SHELF.x + 0.02, y + 0.018, z), Math.PI / 2 + 0.35 + (k++ % 2 ? 0.1 : -0.05), 1.15);
+      const [id, ci] = grid[row][col];
+      const p = byId(id);
+      const o = buildProduct(p, ci, shoe);
+      if (p.type === 'photo') { place(o, new THREE.Vector3(SHELF.x + 0.02, y + 0.018, z), 0); o.userData.billboard = true; }
+      else place(o, new THREE.Vector3(SHELF.x + 0.02, y + 0.018, z), Math.PI / 2 + 0.35 + (k++ % 2 ? 0.1 : -0.05), 1.45);
     });
   });
   const hero = buildProduct(byId('runner-01'), 0, shoe);
@@ -237,10 +243,7 @@ async function addShoes() {
 }
 
 /* ---------------- Chargement ---------------- */
-const loaderEl = document.querySelector('.loader');
-const manager = new THREE.LoadingManager();
-manager.onProgress = (_, l, t) => { loaderEl.querySelector('.bar i').style.width = Math.round((l / t) * 100) + '%'; };
-addShoes().then(() => {
+Promise.all([addShoes(), decoReady]).then(() => {
   loaderEl.classList.add('ready');
   if (window.__SHOT__) { loaderEl.remove(); document.body.classList.add('entered'); }
   if (location.hash.startsWith('#p=')) { enter(); const id = location.hash.slice(3); if (byId(id)) openFocus(id, 0); }
@@ -253,7 +256,7 @@ const VIEWS = {
   all: { pos: [0.25, 1.62, 4.3], target: [0.0, 1.2, -1.6], label: 'Vue d’ensemble', short: 'Tout' },
   shoes: { pos: [-0.9, 1.35, 1.0], target: [-3.1, 1.15, -1.3], label: 'Chaussures' },
   clothes: { pos: [0.25, 1.45, 0.9], target: [0.25, 1.3, -2.3], label: 'Vêtements' },
-  access: { pos: [1.0, 1.25, 0.7], target: [2.2, 0.7, -1.7], label: 'Accessoires' },
+  access: { pos: [0.7, 1.4, 0.7], target: [3.3, 1.15, -1.65], label: 'Sacs' },
 };
 const cam = { pos: new THREE.Vector3(...VIEWS.all.pos), target: new THREE.Vector3(...VIEWS.all.target) };
 const goal = { pos: cam.pos.clone(), target: cam.target.clone() };
@@ -337,11 +340,16 @@ function closeFocus() {
 }
 function renderFocusObj() {
   if (fObj) fScene.remove(fObj);
-  const raw = buildProduct(fState.p, fState.color, shoe, { withHanger: fState.p.type !== 'shoe' });
-  fObj = fit(raw, (fState.p.type === 'shoe' ? 1.3 : 0.92) * (isPortrait() ? Math.min(1, camera.aspect * 1.55) : 1));
+  const photo = fState.p.type === 'photo';
+  const raw = buildProduct(fState.p, fState.color, shoe, { withHanger: fState.p.type !== 'shoe', basic: true });
+  fObj = fit(raw, (fState.p.type === 'shoe' ? 1.3 : photo ? 1.05 : 0.92) * (isPortrait() ? Math.min(1, camera.aspect * 1.55) : 1));
   if (fState.p.type === 'shoe') fObj.rotation.set(0.15, -0.6, 0);
+  fObj.userData.photo = photo;
   fScene.add(fObj);
   controls.reset(); fCam.position.set(0, 0.15, 3.2);
+  controls.autoRotate = !photo;
+  controls.minAzimuthAngle = photo ? -0.6 : -Infinity; controls.maxAzimuthAngle = photo ? 0.6 : Infinity;
+  focusEl.querySelector('.f-help').textContent = photo ? 'Photo réelle · glissez pour incliner' : 'Faites glisser pour tourner';
 }
 function renderPanel() {
   const { p, color, size } = fState;
@@ -404,8 +412,10 @@ renderer.setAnimationLoop(() => {
     o.scale.setScalar(THREE.MathUtils.lerp(o.scale.x, target, 0.15));
     if (o.userData.sway !== undefined) o.rotation.z = Math.sin(t * 0.8 + o.userData.sway) * 0.012;
     if (o.userData.spin) o.rotation.y += dt * 0.5;
-    if (o.userData.kind === 'shoe' && o === hovered) o.position.y = THREE.MathUtils.lerp(o.position.y, o.userData.baseY + 0.04, 0.15);
-    else if (o.userData.kind === 'shoe') o.position.y = THREE.MathUtils.lerp(o.position.y, o.userData.baseY, 0.15);
+    if (o.userData.billboard) o.rotation.y = Math.atan2(camera.position.x - o.position.x, camera.position.z - o.position.z);
+    const lifts = o.userData.kind === 'shoe' || o.userData.billboard;
+    if (lifts && o === hovered) o.position.y = THREE.MathUtils.lerp(o.position.y, o.userData.baseY + 0.04, 0.15);
+    else if (lifts) o.position.y = THREE.MathUtils.lerp(o.position.y, o.userData.baseY, 0.15);
   }
   renderer.render(scene, camera);
 
@@ -413,6 +423,7 @@ renderer.setAnimationLoop(() => {
     focusT = Math.min(1, focusT + dt * 2.2);
     const e = 1 - Math.pow(1 - focusT, 3);
     fObj.position.y = (isPortrait() ? 0.05 : 0.14) + (1 - e) * -0.6 + Math.sin(t * 1.4) * 0.025;
+    if (fObj.userData.photo) fObj.rotation.y = Math.sin(t * 0.7) * 0.16 * e;
     controls.update();
     fRenderer.render(fScene, fCam);
   }

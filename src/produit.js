@@ -10,7 +10,7 @@ document.title = `${p.name} — ${SHOP.name}°`;
 const st = { color: 0, size: p.sizes.length === 1 ? p.sizes[0] : null };
 const root = document.querySelector('.pdp');
 root.innerHTML = `
-  <div class="viewer"><canvas></canvas><span class="v-tag">3D · glissez pour tourner</span><a class="btn light v-store" href="index.html#p=${p.id}">Voir en boutique 3D</a></div>
+  <div class="viewer"><canvas></canvas><span class="v-tag">${p.type === 'photo' ? 'Photo réelle · glissez pour incliner' : '3D · glissez pour tourner'}</span><a class="btn light v-store" href="index.html#p=${p.id}">Voir en boutique 3D</a></div>
   <div class="pdp-info">
     <div><span class="eyebrow">${p.cat}${p.badge ? ' · ' + p.badge : ''}</span><h1>${p.name}</h1></div>
     <strong class="price">${fmt(p.price)}</strong>
