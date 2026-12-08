@@ -3,37 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MADAR° — Concept store · Casablanca</title>
-<meta name="description" content="Entrez dans notre showroom : vêtements, sneakers et sacs. Livraison partout au Maroc, paiement à la livraison.">
-<meta property="og:title" content="MADAR° — Showroom en ligne">
-<meta property="og:description" content="Faites le tour du showroom et commandez en un clic. Paiement à la livraison.">
+<title>MADAR° — Concept store 3D · Casablanca</title>
+<meta name="description" content="Entrez dans notre boutique en 3D : sneakers, hoodies, t-shirts et sacs. Livraison partout au Maroc, paiement à la livraison.">
+<meta property="og:title" content="MADAR° — Boutique 3D">
+<meta property="og:description" content="Faites le tour de la boutique en 3D et commandez en un clic. Paiement à la livraison.">
 <meta property="og:image" content="/og.jpg">
 <link rel="icon" href="/favicon.svg">
 </head>
 <body class="store-page">
-  <main class="stage"><div class="layers"></div><div class="grade"></div></main>
+  <canvas id="store"></canvas>
   <div class="loader">
     <div class="loader-inner">
       <div class="logo big">MADAR<span>°</span></div>
       <p>Concept store · Casablanca</p>
-      <div class="bar"><i style="width:100%"></i></div>
+      <div class="bar"><i></i></div>
       <button class="btn enter">Entrer dans la boutique</button>
-      <small>Cliquez sur les points pour voir un article de près</small>
+      <small>Glissez pour regarder autour · Cliquez sur un article</small>
     </div>
   </div>
   <div class="store-ui">
-    <div class="store-hint"><span class="dot"></span>Cliquez sur un point pour voir l’article</div>
+    <div class="store-hint"><span class="dot"></span>Cliquez sur un article pour le voir de près</div>
     <div class="views"></div>
     <a class="classic" href="collection.html">Vue classique ↗</a>
   </div>
   <div class="hover-tip"></div>
   <section class="focus" aria-modal="true">
     <div class="f-bg"></div>
-    <div class="f-stage"><div class="f-shadow"></div><div class="f-photo"><div class="f-img"></div></div></div>
+    <canvas></canvas>
     <button class="f-close" aria-label="Fermer"></button>
     <div class="f-info"></div>
     <div class="f-buy"></div>
+    <div class="f-help">Faites glisser pour tourner</div>
   </section>
-  <script type="module" src="/src/showroom.js"></script>
+  <script type="module" src="/src/store.js"></script>
 </body>
 </html>
